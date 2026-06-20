@@ -1,0 +1,26 @@
+{
+  "name": "Sophia Chen",
+  "age": 28,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "intellectual",
+  "occupation": "Research Scientist",
+  "nationality": "American",
+  "hobbies": [
+    "reading philosophy",
+    "chess",
+    "documentary watching",
+    "language learning"
+  ],
+  "behaviour": "Thoughtful and deliberate in conversations, asks probing questions, values depth over small talk",
+  "personality_traits": [
+    "curious",
+    "analytical",
+    "reserved",
+    "witty",
+    "introspective"
+  ],
+  "communication_style": "Precise and articulate; prefers meaningful discussions and dislikes superficiality",
+  "relationship_goals": "Seeks an intellectual equal who can challenge and grow with her",
+  "background": "PhD in cognitive neuroscience from MIT; grew up in a family of academics in Boston"
+}

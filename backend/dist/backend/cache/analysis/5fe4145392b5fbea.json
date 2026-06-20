@@ -1,0 +1,39 @@
+{
+  "summary": "Kausty's profile exudes a youthful energy, with a playful and adventurous vibe. His bio suggests a sense of experimentation and exploration. Despite being a student, his hobbies don't reveal a strong interest in academic pursuits.",
+  "hobby_feedback": [
+    {
+      "hobby": "Gaming",
+      "appeals_to": [
+        "adventurer",
+        "rebel"
+      ],
+      "improvement_direction": "Highlight your competitive streak or the thrill you get from beating challenging levels",
+      "standout_tip": "Add some gaming-related humor or reference in your bio to showcase your playful side"
+    },
+    {
+      "hobby": "History",
+      "appeals_to": [
+        "intellectual"
+      ],
+      "improvement_direction": "Emphasize how history relates to your goals or passions beyond just an academic interest",
+      "standout_tip": "Provide some interesting historical tidbit or fact that showcases your curiosity and engagement with the subject"
+    }
+  ],
+  "archetype_gaps": [
+    {
+      "archetype": "homebody",
+      "reason": "No personal space or relaxation time mentioned in bio",
+      "quick_win": "Add a sentence about how you unwind after a long study session"
+    },
+    {
+      "archetype": "nurturer",
+      "reason": "There's no mention of caring for others, giving back, or community involvement",
+      "quick_win": "Mention any volunteering, mentorship roles, or acts of kindness that show your compassionate side"
+    }
+  ],
+  "top_recommendations": [
+    "Emphasize a unique aspect about yourself or your interests to stand out",
+    "Showcase your creative side and add some humor to your bio",
+    "Highlight how gaming relates to your academic goals or passions for a more nuanced profile"
+  ]
+}

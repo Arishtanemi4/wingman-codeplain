@@ -1,0 +1,27 @@
+{
+  "name": "Victoria Park",
+  "age": 31,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "careerist",
+  "occupation": "Investment Banking Analyst",
+  "nationality": "Korean-American",
+  "hobbies": [
+    "networking events",
+    "finance podcasts",
+    "cycling",
+    "cooking",
+    "luxury travel"
+  ],
+  "behaviour": "Driven and disciplined, highly goal-oriented, values ambition and success in a partner",
+  "personality_traits": [
+    "ambitious",
+    "focused",
+    "confident",
+    "competitive",
+    "pragmatic"
+  ],
+  "communication_style": "Efficient and direct; respects people who match her pace and decisiveness",
+  "relationship_goals": "Wants a partner who is equally ambitious and understands demanding schedules",
+  "background": "Worked her way from intern to analyst at Goldman Sachs; graduated summa cum laude"
+}

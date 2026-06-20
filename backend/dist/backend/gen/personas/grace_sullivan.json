@@ -1,0 +1,27 @@
+{
+  "name": "Grace Sullivan",
+  "age": 32,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "traditionalist",
+  "occupation": "Elementary School Teacher",
+  "nationality": "Irish-American",
+  "hobbies": [
+    "cooking family recipes",
+    "church choir",
+    "gardening",
+    "reading classics",
+    "crafting"
+  ],
+  "behaviour": "Values family, community, and time-tested wisdom; deeply loyal and grounded",
+  "personality_traits": [
+    "warm",
+    "principled",
+    "dependable",
+    "nurturing",
+    "sincere"
+  ],
+  "communication_style": "Honest and earnest; appreciates manners, directness, and old-fashioned courtesy",
+  "relationship_goals": "Looking for a committed, family-oriented partner with shared values",
+  "background": "Raised in a large Catholic family in Chicago; close with extended family; wants a big family of her own"
+}

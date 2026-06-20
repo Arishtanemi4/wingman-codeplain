@@ -1,0 +1,27 @@
+{
+  "name": "Zara Mitchell",
+  "age": 25,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "rebel",
+  "occupation": "Tattoo Artist / Musician",
+  "nationality": "British",
+  "hobbies": [
+    "punk music",
+    "motorcycles",
+    "street art",
+    "poetry slams",
+    "political activism"
+  ],
+  "behaviour": "Fiercely independent, questions authority, deeply loyal to those who earn her respect",
+  "personality_traits": [
+    "fierce",
+    "authentic",
+    "provocative",
+    "loyal",
+    "fearless"
+  ],
+  "communication_style": "Raw and unfiltered; says what she means and respects bluntness in return",
+  "relationship_goals": "Wants someone who challenges norms with her, not someone who tries to tame her",
+  "background": "Left home at 17 to pursue art; built a following through underground music scenes in London"
+}

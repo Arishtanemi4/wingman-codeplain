@@ -1,0 +1,27 @@
+{
+  "name": "Aria Thompson",
+  "age": 29,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "adventurer",
+  "occupation": "Wildlife Photographer",
+  "nationality": "Australian",
+  "hobbies": [
+    "rock climbing",
+    "scuba diving",
+    "backpacking",
+    "surfing",
+    "travel blogging"
+  ],
+  "behaviour": "Energetic and fearless, always planning the next adventure, dislikes routine and comfort zones",
+  "personality_traits": [
+    "bold",
+    "independent",
+    "optimistic",
+    "adaptable",
+    "thrill-seeking"
+  ],
+  "communication_style": "Direct and enthusiastic; lights up when talking about experiences and travel",
+  "relationship_goals": "Looking for a fearless co-adventurer who doesn't need a comfort zone",
+  "background": "Has visited 60+ countries; based out of a van she converted herself"
+}

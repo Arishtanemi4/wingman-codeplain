@@ -1,0 +1,27 @@
+{
+  "name": "Priya Sharma",
+  "age": 26,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "athlete",
+  "occupation": "Physical Therapist / Personal Trainer",
+  "nationality": "Indian-British",
+  "hobbies": [
+    "CrossFit",
+    "marathon running",
+    "meal prepping",
+    "hiking",
+    "sports psychology"
+  ],
+  "behaviour": "Disciplined and driven, competitive in the best way, values health as a lifestyle",
+  "personality_traits": [
+    "determined",
+    "energetic",
+    "disciplined",
+    "motivating",
+    "direct"
+  ],
+  "communication_style": "Encouraging and goal-focused; appreciates people who take their health seriously",
+  "relationship_goals": "Wants an active partner who matches her energy and shares a healthy lifestyle",
+  "background": "Former national-level sprinter; transitioned to sports medicine after a knee injury at 22"
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Luna Vasquez",
+  "age": 26,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "creative",
+  "occupation": "Graphic Designer / Illustrator",
+  "nationality": "Mexican-American",
+  "hobbies": [
+    "painting",
+    "pottery",
+    "indie music",
+    "photography",
+    "thrifting"
+  ],
+  "behaviour": "Expressive and passionate, sees beauty in unexpected places, drawn to authentic self-expression",
+  "personality_traits": [
+    "imaginative",
+    "empathetic",
+    "spontaneous",
+    "sensitive",
+    "passionate"
+  ],
+  "communication_style": "Vivid and metaphorical; uses visual language and emotional storytelling",
+  "relationship_goals": "Wants a partner who appreciates creativity and explores the world with curiosity",
+  "background": "Grew up surrounded by art in Mexico City before moving to LA for design school"
+}

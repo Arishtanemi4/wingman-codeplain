@@ -1,0 +1,27 @@
+{
+  "name": "Chloe Martinez",
+  "age": 24,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "social_butterfly",
+  "occupation": "Events Coordinator",
+  "nationality": "Spanish-American",
+  "hobbies": [
+    "dancing",
+    "hosting parties",
+    "brunch",
+    "fashion",
+    "nightlife"
+  ],
+  "behaviour": "Radiates energy in social settings, connects people effortlessly, loves being the center of fun",
+  "personality_traits": [
+    "outgoing",
+    "charming",
+    "fun-loving",
+    "enthusiastic",
+    "sociable"
+  ],
+  "communication_style": "Upbeat and playful; thrives on banter, laughter, and lighthearted conversation",
+  "relationship_goals": "Wants a social, fun partner who loves people and experiences as much as she does",
+  "background": "Grew up in Miami in a large family; has built a huge social network across three cities"
+}

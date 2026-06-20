@@ -20,7 +20,7 @@ export const performAnalysis = async (profile) => {
     image_analyses: profile.image_analyses ? stripPreviews(profile.image_analyses) : []
   };
 
-  const response = await slowApi.post('/api/analyze', sanitizedProfile);
+  const response = await slowApi.post('/analyze', sanitizedProfile);
   return response.data;
 };
 
@@ -33,7 +33,7 @@ export const fetchInsights = async (profile) => {
     image_analyses: profile.image_analyses ? stripPreviews(profile.image_analyses) : []
   };
 
-  const response = await slowApi.post('/api/evaluate/insights', sanitizedProfile);
+  const response = await slowApi.post('/archetypes/insights', sanitizedProfile);
   return response.data;
 };
 
@@ -54,9 +54,9 @@ export const sendMessage = async (personaName, message, profile) => {
     image_analyses: profile.image_analyses ? stripPreviews(profile.image_analyses) : []
   };
 
-  const response = await api.post(`/chat/${personaName}`, {
+  const response = await api.post(`/personas/${personaName}/chat`, {
     message,
-    profile: sanitizedProfile
+    history: []
   });
   return response.data;
 };

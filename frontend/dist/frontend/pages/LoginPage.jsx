@@ -13,7 +13,7 @@ const LoginPage = () => {
     e.preventDefault();
     setError('');
     try {
-      const response = await api.post('/login', { username, password });
+      const response = await api.post('/auth/login', { username, password });
       if (response.data.success || response.status === 200) {
         login(username);
         navigate('/analyze');
@@ -21,7 +21,7 @@ const LoginPage = () => {
     } catch (err) {
       // Check if the backend is unreachable (Network Error)
       if (!err.response) {
-        setError('Could not reach server — is the backend running?');
+        setError('Could not reach server ï¿½ is the backend running?');
         console.error('[LoginPage] Network error detected. Details:', err.message);
       } else {
         // Handle standard API errors (e.g., 401, 422)

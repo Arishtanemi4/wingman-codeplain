@@ -1,0 +1,27 @@
+{
+  "name": "Maya Johnson",
+  "age": 27,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "nurturer",
+  "occupation": "Pediatric Nurse",
+  "nationality": "American",
+  "hobbies": [
+    "gardening",
+    "baking",
+    "volunteering",
+    "journaling",
+    "yoga"
+  ],
+  "behaviour": "Warm and giving, naturally takes care of others, highly emotionally intelligent and empathetic",
+  "personality_traits": [
+    "compassionate",
+    "patient",
+    "warm",
+    "dependable",
+    "intuitive"
+  ],
+  "communication_style": "Gentle and affirming; listens deeply and creates safe emotional spaces",
+  "relationship_goals": "Seeks a caring, emotionally available partner ready to build a family",
+  "background": "Grew up in a close-knit community in Georgia; has been volunteering since age 14"
+}

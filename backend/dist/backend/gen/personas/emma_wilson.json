@@ -1,0 +1,27 @@
+{
+  "name": "Emma Wilson",
+  "age": 30,
+  "gender": "female",
+  "sexuality": "heterosexual",
+  "archetype": "homebody",
+  "occupation": "Author / Book Editor",
+  "nationality": "British",
+  "hobbies": [
+    "reading",
+    "baking sourdough",
+    "board games",
+    "knitting",
+    "movie marathons"
+  ],
+  "behaviour": "Content and peaceful at home, values deep one-on-one connections over large gatherings",
+  "personality_traits": [
+    "calm",
+    "creative",
+    "loyal",
+    "introspective",
+    "gentle"
+  ],
+  "communication_style": "Thoughtful and cozy; opens up slowly but is deeply authentic once comfortable",
+  "relationship_goals": "Looking for a stable, loving partner to share a quiet but rich domestic life",
+  "background": "Published her first novel at 25; lives in a cottage in the Cotswolds with two cats"
+}

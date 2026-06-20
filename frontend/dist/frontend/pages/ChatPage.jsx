@@ -53,12 +53,14 @@ const ChatPage = () => {
     setIsTyping(true);
 
     try {
-      const response = await api.post('/chat', {
-        persona_name: name,
-        messages: newMessages
+      const history = newMessages.slice(0, -1);
+      const response = await api.post(`/personas/${name}/chat`, {
+        message: userMsg.content,
+        history
       });
 
-      setMessages([...newMessages, response.data.reply]);
+      const replyMsg = { role: 'assistant', content: response.data.reply };
+      setMessages([...newMessages, replyMsg]);
     } catch (err) {
       console.error("Chat error:", err);
       const errorMessage = { 
@@ -117,7 +119,7 @@ const ChatPage = () => {
           <div>
             <h1 className="text-xl font-bold">{persona.name}, {persona.age}</h1>
             <p className="text-xs text-slate-400 uppercase tracking-wider">
-              {persona.archetype.replace('_', ' ')} • {persona.occupation} • {persona.nationality}
+              {persona.archetype.replace('_', ' ')} ï¿½ {persona.occupation} ï¿½ {persona.nationality}
             </p>
           </div>
         </div>
