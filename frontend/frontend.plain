@@ -77,12 +77,33 @@ description: Wingman frontend — a React single-page app served by Vite that le
 
 > ── 3. Analyze Page ───────────────────────────────────────────────────────────
 
-- The Analyze page renders a profile form that submits a :UserProfile: for analysis.
-  - The form has name, age, occupation, bio, a hobbies tag-input, and photo upload.
-  - Submitting with no hobbies shows a validation error before any API call is made.
-  - Submitting a valid form triggers the :WingmanContext: runAnalyze action.
-  - While analysis is loading, the submit button shows a spinner and is disabled.
-  - The profile form state persists across refreshes from the user-scoped localStorage key.
+- Implement the runAnalyze action of :WingmanContext: for profile analysis.
+  - runAnalyze posts the :UserProfile: to POST /api/analyze using the slow axios instance.
+  - While the request is in flight, analyzeLoading is true; it returns to false when the call settles.
+  - On success the :AnalysisResult: is stored in analyzeResult and analyzeError is cleared.
+  - On failure a human-readable message is stored in analyzeError.
+
+- Implement a reusable TagInput component that edits a list of string tags.
+  - Typing a value and pressing Enter or comma adds a trimmed, non-empty tag.
+  - Clicking a tag's remove control deletes that tag.
+  - It renders each tag as a chip and reports the current list to its parent on every change.
+
+- The AnalyzePage renders a form with text inputs for name, age, occupation, and bio of :UserProfile:.
+  - Each input is a controlled field holding the current value of the matching :UserProfile: field.
+  - The form has a submit button labelled to start the analysis.
+
+- Submitting the AnalyzePage form calls runAnalyze from :WingmanContext: with the current field values.
+  - While analyzeLoading is true the submit button is disabled.
+
+- The AnalyzePage form adds a hobbies field using the TagInput component.
+  - If the hobbies list is empty on submit, a validation error is shown and runAnalyze is not called.
+  - While analyzeLoading is true the submit button shows a spinner.
+
+- The Analyze form includes a photo upload control that adds photos to the :UserProfile:.
+  - Uploaded files are added to the profile's image list and submitted with the analysis.
+
+- The Analyze form persists its state to the user-scoped localStorage key.
+  - The form state is written on change and restored on mount, so it survives a refresh.
 
 - The Analyze page shows a results panel after a successful analysis.
   - The panel shows the :AnalysisResult: summary and a numbered top_recommendations list.
@@ -93,15 +114,27 @@ description: Wingman frontend — a React single-page app served by Vite that le
 
 - The profile avatar circle displays the first uploaded photo thumbnail.
   - Before any photo is uploaded the circle shows the user's initial letter.
-  - While an upload is in progress, clicking the circle shows a spinner.
+
+- While a photo upload is in progress, clicking the profile avatar circle shows a spinner.
 
 > ── 4. Simulate Page ──────────────────────────────────────────────────────────
 
-- The Simulate page reads the profile from localStorage and runs a streaming evaluation.
-  - It presents a "Start Simulation" button.
-  - With no profile in localStorage the page shows "No profile found" with a link to /analyze.
-  - When running, a progress bar showing done out of 12 appears.
-  - Each :EvaluationResult: renders a card as it streams in over the :SSEStream:.
+- Implement the runEvaluate and stopEvaluate actions of :WingmanContext: for streaming evaluation.
+  - runEvaluate opens the :SSEStream: at POST /api/evaluate/stream with the :UserProfile:.
+    - It uses native fetch with a ReadableStream reader, aborted via an AbortController stored in a ref.
+  - It sets evalStatus to "running" and updates evalProgress (done, total) as events arrive.
+  - It appends each result event's :EvaluationResult: to evalResults.
+  - On the done event it sets evalStatus to "done"; on error it sets evalStatus to "error" and sets evalError.
+  - stopEvaluate aborts the stream and sets evalStatus back to "idle".
+
+- The Simulate page reads the stored profile from localStorage on mount.
+  - With a profile present, it presents a "Start Simulation" button.
+  - With no profile in localStorage, the page shows "No profile found" with a link to /analyze.
+
+- Clicking "Start Simulation" on the Simulate page calls runEvaluate to open the :SSEStream: and consume its events.
+  - When running, a progress bar showing done out of 12 appears and advances per result event.
+
+- The Simulate page renders one card per :EvaluationResult: as it streams in.
   - Each result card shows the archetype label, badge, compatibility_score, and first_impression.
   - Each result card also shows dealbreakers_detected, direct_quote, and prompt_changes.
 
@@ -112,26 +145,38 @@ description: Wingman frontend — a React single-page app served by Vite that le
 
 > ── 5. Personas Page ──────────────────────────────────────────────────────────
 
-- The Personas page requests archetype insights for the stored profile and shows one card per :Archetype:.
-  - Each card shows the pros and cons from the matching :ArchetypeInsight:.
+- The Personas page requests archetype insights for the stored profile when it mounts.
   - With no profile that has hobbies, the page prompts the user to complete analysis first.
   - While insights are loading a spinner is shown.
-  - After loading, 12 archetype cards appear, each with a colour-coded header.
+
+- After insights load, the Personas page shows one colour-coded card per :Archetype:.
+  - There are 12 archetype cards, each with a colour-coded header.
+  - Each card shows the pros and cons from the matching :ArchetypeInsight:.
   - Each card shows up to 2 pros in green and up to 2 cons in red.
 
-- The most-compatible archetype card is highlighted with a ring and a "Most compatible" label.
-  - Each card has a "Chat with her" button that navigates to /chat for a representative persona.
+- The most-compatible archetype card on the Personas page is highlighted with a ring and a "Most compatible" label.
+
+- Each archetype card on the Personas page has a "Chat with her" button.
+  - Clicking it navigates to /chat for a representative persona of that :Archetype:.
 
 > ── 6. Chat Page ──────────────────────────────────────────────────────────────
 
-- The Chat page loads the named :Persona: and hosts a message thread backed by the chat endpoint.
+- The Chat page loads the named :Persona: from the /chat/:name route and renders its header.
   - The header shows the persona metadata: archetype label, occupation, nationality, and age.
   - Loading an invalid persona name shows an error state with a link back to /personas.
-  - Sending a message appends a right-aligned purple user bubble and a left-aligned assistant bubble.
+
+- The Chat page renders the message thread for the loaded :Persona:.
+  - Each user message is a right-aligned purple bubble; each reply is a left-aligned bubble.
   - While waiting for a reply a three-dot typing indicator is shown.
-  - Pressing Enter without Shift submits the message.
-  - Pressing "Clear" resets the message thread.
-  - The full conversation history is sent with each request.
+
+- The Chat page renders a message composer with a text input bound to a draft message and a "Send" button.
+
+- Submitting the Chat page composer sends the draft message to the chat endpoint.
+  - The request posts the full conversation history together with the new message.
+
+- In the Chat page composer, pressing Enter without Shift submits the message.
+
+- On the Chat page, pressing "Clear" resets the message thread.
 
 > ── 7. Global State and Persistence ───────────────────────────────────────────
 
@@ -144,6 +189,9 @@ description: Wingman frontend — a React single-page app served by Vite that le
 
 - The frontend handles API errors and shows human-readable messages instead of raw error objects.
   - extractErrorMessage in api.js flattens FastAPI validation errors into a single string.
-  - If the backend is unreachable, the login page shows "Could not reach server — is the backend running?".
-  - If /api/analyze returns HTTP 500, the analyze page shows the error string in a styled error block.
-  - An ErrorBoundary wraps the app and catches unexpected render errors without a blank white screen.
+
+- When the backend is unreachable, the login page shows "Could not reach server — is the backend running?".
+
+- If /api/analyze returns HTTP 500, the analyze page shows the error string in a styled error block.
+
+- An ErrorBoundary wraps the app and catches unexpected render errors without showing a blank white screen.

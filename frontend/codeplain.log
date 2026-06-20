@@ -1,41 +1,60 @@
-[00:00:00] INFO codeplain: -------------------------------------
+[00:00:01] INFO codeplain: -------------------------------------
            Module: frontend
-           Rendering functionality 1:
-           - The login flow stores a :Session: in localStorage and redirects to /analyze on success.
-             - The form posts the credentials to the backend login endpoint.
-             - On success a :Session: with loggedIn true and the submitted username is written.
-             - On failure localStorage is unchanged and an error message is shown in the form.
+           Rendering functionality 25:
+           - The Chat page renders a message composer with a text input bound to a draft message and a "Send" button.
            -------------------------------------
 [00:00:19] INFO codeplain: Refactoring the generated code...
 [00:00:20] INFO codeplain: -------------------------------------
            Module: frontend
-           Rendering functionality 2:
-           - Unauthenticated requests to protected routes redirect to /login via :ProtectedRoute:.
+           Rendering functionality 26:
+           - Submitting the Chat page composer sends the draft message to the chat endpoint.
+             - The request posts the full conversation history together with the new message.
            -------------------------------------
-[00:00:36] INFO codeplain: Refactoring the generated code...
-[00:00:37] INFO codeplain: -------------------------------------
+[00:01:04] INFO codeplain: Refactoring the generated code...
+[00:01:05] INFO codeplain: -------------------------------------
            Module: frontend
-           Rendering functionality 3:
-           - The frontend computes :PhotoStrength: locally from :PhotoAnalysis: objects via photoStrength.
-             - The formula must match the backend aggregate_photo_score exactly.
-             - photoStrength returns strength plus best, weakestIndex, weakestScore, and count.
-             - An empty input returns null.
-             - The PhotoUpload component shows the photo strength panel only when count is greater than 1.
+           Rendering functionality 27:
+           - In the Chat page composer, pressing Enter without Shift submits the message.
            -------------------------------------
-[00:00:47] INFO codeplain: Refactoring the generated code...
-[00:00:48] INFO codeplain: -------------------------------------
+[00:01:23] INFO codeplain: Refactoring the generated code...
+[00:01:24] INFO codeplain: -------------------------------------
            Module: frontend
-           Rendering functionality 4:
-           - The Analyze page renders a profile form and a results panel.
-             - The form has name, age, occupation, bio, a hobbies tag-input, and photo upload.
-             - Submitting with no hobbies shows a validation error before any API call.
-             - While analysis is loading, the submit button shows a spinner and is disabled.
-             - After success the panel shows the summary, numbered top_recommendations, and hobby_feedback cards.
-             - Each hobby_feedback card shows appeals_to badges, improvement_direction, and standout_tip.
-             - archetype_gaps cards each show a quick_win block.
-             - Archetype badge labels convert underscores to spaces, so "social_butterfly" renders "social butterfly".
-             - The profile form state persists across refreshes from the user-scoped localStorage key.
+           Rendering functionality 28:
+           - On the Chat page, pressing "Clear" resets the message thread.
            -------------------------------------
-[00:01:36] ERROR codeplain: {'error': {'message': 'The functionality:\n- The Analyze page renders a profile form and a results panel.\n  - The form has name, age, occupation, bio, a hobbies tag-input, and photo upload.\n  - Submitting with no hobbies shows a validation error before any API call.\n  - While analysis is loading, the submit button shows a spinner and is disabled.\n  - After success the panel shows the summary, numbered top_recommendations, and hobby_feedback cards.\n  - Each hobby_feedback card shows appeals_to badges, improvement_direction, and standout_tip.\n  - archetype_gaps cards each show a quick_win block.\n  - Archetype badge labels convert underscores to spaces, so "social_butterfly" renders "social butterfly".\n  - The profile form state persists across refreshes from the user-scoped localStorage key.\n is too complex to be implemented. Please break down the functionality into smaller parts (Functional requirement\n\n- The Analyze page renders a profile form and a results panel.\n  - The form has name, age, occupation, bio, a hobbies tag-input, and photo upload.\n  - Submitting with no hobbies shows a validation error before any API call.\n  - While analysis is loading, the submit button shows a spinner and is disabled.\n  - After success the panel shows the summary, numbered top_recommendations, and hobby_feedback cards.\n  - Each hobby_feedback card shows appeals_to badges, improvement_direction, and standout_tip.\n  - archetype_gaps cards each show a quick_win block.\n  - Archetype badge labels convert underscores to spaces, so "social_butterfly" renders "social butterfly".\n  - The profile form state persists across refreshes from the user-scoped localStorage key.\n\nis too complex).', 'type': 'COMPLEXITY_ERROR', 'details': {'frid': '4', 'proposed_breakdown': None}}}
-[00:01:36] INFO codeplain: To continue rendering from the last successfully rendered functionality, provide the [red]--render-from 4[/red] flag.
-[00:01:36] INFO codeplain: Render ID: 57bf422a-6cd8-485f-8ac5-ef7a036a09b6
+[00:01:38] INFO codeplain: Refactoring the generated code...
+[00:01:40] INFO codeplain: -------------------------------------
+           Module: frontend
+           Rendering functionality 29:
+           - :WingmanContext: is keyed by username so it remounts and resets state on a new login.
+             - On remount it reads fresh localStorage keys scoped to the new username.
+             - Persisted results are restored from localStorage on mount without a new API call.
+             - evalResults persist after each streaming result, so a mid-stream refresh shows results so far.
+           -------------------------------------
+[00:02:03] INFO codeplain: Refactoring the generated code...
+[00:02:22] INFO codeplain: -------------------------------------
+           Module: frontend
+           Rendering functionality 30:
+           - The frontend handles API errors and shows human-readable messages instead of raw error objects.
+             - extractErrorMessage in api.js flattens FastAPI validation errors into a single string.
+           -------------------------------------
+[00:02:49] INFO codeplain: Refactoring the generated code...
+[00:02:50] INFO codeplain: -------------------------------------
+           Module: frontend
+           Rendering functionality 31:
+           - When the backend is unreachable, the login page shows "Could not reach server — is the backend running?".
+           -------------------------------------
+[00:03:05] INFO codeplain: Refactoring the generated code...
+[00:03:06] INFO codeplain: -------------------------------------
+           Module: frontend
+           Rendering functionality 32:
+           - If /api/analyze returns HTTP 500, the analyze page shows the error string in a styled error block.
+           -------------------------------------
+[00:03:27] INFO codeplain: Refactoring the generated code...
+[00:03:47] INFO codeplain: -------------------------------------
+           Module: frontend
+           Rendering functionality 33:
+           - An ErrorBoundary wraps the app and catches unexpected render errors without showing a blank white screen.
+           -------------------------------------
+[00:04:03] INFO codeplain: Refactoring the generated code...
+[00:04:04] INFO codeplain: [#79FC96]Render of module frontend completed successfully.[/#79FC96]
