@@ -1,0 +1,196 @@
+---
+import:
+  - wingman_shared
+description: Wingman frontend — a React single-page app served by Vite that lets a user log in, score photos, analyse their profile, run streaming archetype evaluation, browse personas, and chat with AI personas. It talks to the backend over JSON/HTTP.
+---
+
+***definitions***
+
+- :Session: is a browser-side login token stored in localStorage under the key "wingman_session".
+  - Fields: username (string), loggedIn (boolean), loginTime (unix timestamp).
+  - Absence of the key, or loggedIn not equal to true, means the user is unauthenticated.
+  - Logging out removes the key.
+
+- :ProtectedRoute: is a wrapper component that redirects unauthenticated requests to /login.
+  - It reads :Session: from localStorage to decide whether the user is authenticated.
+
+- :WingmanContext: holds global analyze and evaluate state for the single-page app.
+  - Analyze state: analyzeLoading, analyzeResult, analyzeError, and a runAnalyze action.
+  - Evaluate state: evalStatus ("idle", "running", "done", or "error").
+  - Evaluate state also holds evalResults (list of :EvaluationResult:) and evalProgress (done, total).
+  - Evaluate state also holds evalError plus runEvaluate and stopEvaluate actions.
+  - Results are persisted to localStorage under user-scoped keys so they survive tab switches.
+
+***implementation reqs***
+
+- :Implementation: should be in React 18 built with Vite.
+  - The entry file is frontend/main.jsx and the root component is frontend/App.jsx.
+- Routing uses react-router-dom v6 with the following routes.
+  - /login renders LoginPage and is public.
+  - /analyze renders AnalyzePage and is protected.
+  - /simulate renders EvaluatePage and is protected.
+  - /personas renders PersonasPage and is protected.
+  - /chat/:name renders ChatPage and is protected.
+  - Any other path redirects to /analyze.
+- All protected routes are wrapped in :ProtectedRoute: and :WingmanContext:.
+  - The WingmanProvider uses key set to the username so state resets on user change.
+- Styling uses Tailwind CSS v3 with a dark theme.
+  - The palette is slate backgrounds with a purple accent and archetype-specific badge colours.
+- API calls use axios in frontend/services/api.js with two instances.
+  - api uses the default timeout; slowApi uses a 300000 ms timeout for LLM-backed endpoints.
+  - The base URL comes from the VITE_API_URL environment variable.
+- The /api/evaluate/stream call uses native fetch with a ReadableStream reader.
+  - It is aborted via an AbortController stored in a ref.
+- Image handling lives in frontend/services/imageUtils.js.
+  - fileToBase64 returns a full-resolution base64 string with no data prefix.
+  - downscaleImage returns a 256px max-dimension JPEG thumbnail for localStorage.
+  - stripPreviews removes preview_url fields before API submission.
+- :PhotoStrength: is computed in frontend/services/photoScore.js by photoStrength.
+  - The formula must match the backend aggregate_photo_score constant-for-constant.
+- Auth helpers live in frontend/services/auth.js and read or write :Session: in localStorage.
+  - They expose login, logout, getSession, isAuthenticated, currentUsername, and userKey.
+  - userKey takes a base string and returns a username-scoped localStorage key.
+- :WingmanContext: persists analyzeResult and evalResults to localStorage under user-scoped keys.
+  - It reads them back on mount so results survive a tab switch or refresh.
+- Shared components are Layout, Navbar, ProtectedRoute, ErrorBoundary, PhotoUpload, and TagInput.
+  - Navbar is a sticky nav with Analyze, Simulate, and Personas links plus Log out.
+- VITE_API_URL must be configurable via .env files to switch between dev and prod.
+- :UnitTests: are written with Vitest and React Testing Library and live under frontend/tests/.
+  - :UnitTests: mock all network calls; no real backend is contacted in unit tests.
+  - :UnitTests: cover the photoStrength formula, auth helpers, and error-message flattening.
+
+***test reqs***
+
+- :ConformanceTests: run against a running frontend dev server or the built static files.
+- :ConformanceTests: read the frontend URL from TEST_FRONTEND_URL (default http://localhost:5173).
+- :ConformanceTests: read the backend URL from TEST_API_URL (default http://localhost:8000).
+- :ConformanceTests: use the test credentials username "claude" and password "claude".
+- :ConformanceTests: timing assertions use generous timeouts of at least 30 seconds for LLM calls.
+- :ConformanceTests: must be implemented and executed; do not skip tests.
+
+***functional specs***
+
+> ── 1. Login and Protected Routes ─────────────────────────────────────────────
+
+- The login flow stores a :Session: in localStorage and redirects to /analyze on success.
+  - The form posts the credentials to the backend login endpoint.
+  - On success a :Session: with loggedIn true and the submitted username is written.
+  - On failure localStorage is unchanged and an error message is shown in the form.
+
+  ***acceptance tests***
+  - Submitting valid credentials sets wingman_session with loggedIn true and the matching username.
+  - After a successful login the browser URL is /analyze.
+  - Submitting invalid credentials leaves localStorage unchanged and shows an error in the form.
+
+- Unauthenticated requests to protected routes redirect to /login via :ProtectedRoute:.
+
+  ***acceptance tests***
+  - Navigating directly to /analyze without a :Session: lands on /login.
+  - Navigating directly to /simulate without a :Session: lands on /login.
+  - After logging out, navigating to /personas lands on /login.
+
+> ── 2. Photo Score Aggregation ────────────────────────────────────────────────
+
+- The frontend computes :PhotoStrength: locally from :PhotoAnalysis: objects via photoStrength.
+  - The formula must match the backend aggregate_photo_score exactly.
+  - photoStrength returns strength plus best, weakestIndex, weakestScore, and count.
+  - An empty input returns null.
+
+  ***acceptance tests***
+  - For analyses with overalls [8, 5, 3], photoStrength returns strength 6.5, best 8, weakestIndex 2.
+  - That same result has weakestScore 3 and count 3.
+  - For overalls [9], photoStrength returns strength 9.0 and count 1.
+  - photoStrength([]) returns null.
+  - The PhotoUpload component shows the photo strength panel only when count is greater than 1.
+
+> ── 3. Analyze Page ───────────────────────────────────────────────────────────
+
+- The Analyze page renders a profile form and a results panel.
+  - The form has name, age, occupation, bio, a hobbies tag-input, and photo upload.
+  - Submitting with no hobbies shows a validation error before any API call.
+  - While analysis is loading, the submit button shows a spinner and is disabled.
+
+  ***acceptance tests***
+  - Submitting the form with no hobbies shows a validation error and makes no API call.
+  - While analysis is loading the submit button shows a spinner and is disabled.
+  - After success the panel shows the summary, numbered top_recommendations, and hobby_feedback cards.
+  - Each hobby_feedback card shows appeals_to badges, improvement_direction, and standout_tip.
+  - archetype_gaps cards each show a quick_win block.
+  - Archetype badge labels convert underscores to spaces, so "social_butterfly" renders "social butterfly".
+  - The profile form state persists across refreshes from the user-scoped localStorage key.
+
+- The profile avatar circle displays the first uploaded photo thumbnail.
+
+  ***acceptance tests***
+  - Before any photo is uploaded the circle shows the user's initial letter.
+  - After uploading a photo the circle shows the thumbnail.
+  - Clicking the circle while an upload is in progress shows a spinner.
+
+> ── 4. Simulate Page ──────────────────────────────────────────────────────────
+
+- The Simulate page reads the profile from localStorage and runs a streaming evaluation.
+  - It presents a "Start Simulation" button.
+  - When running, a progress bar showing done out of 12 appears.
+  - Each :EvaluationResult: renders a card as it streams in over the :SSEStream:.
+
+  ***acceptance tests***
+  - With no profile in localStorage the page shows "No profile found" with a link to /analyze.
+  - Clicking "Start Simulation" opens the :SSEStream: and renders a progress bar with total 12.
+  - Each result card shows the archetype label, badge, compatibility_score, and first_impression.
+  - Each result card also shows dealbreakers_detected, direct_quote, and prompt_changes.
+  - After all 12 results, a summary shows average score and most and least compatible archetypes.
+  - The summary also shows a sorted bar chart.
+  - Clicking "Stop" aborts the :SSEStream: via the AbortController.
+  - Previous results persisted in localStorage are displayed on load with no new API call.
+
+> ── 5. Personas Page ──────────────────────────────────────────────────────────
+
+- The Personas page requests archetype insights for the stored profile and shows one card per :Archetype:.
+  - Each card shows the pros and cons from the matching :ArchetypeInsight:.
+  - With no profile that has hobbies, the page prompts the user to complete analysis first.
+
+  ***acceptance tests***
+  - With no profile that has hobbies, the page shows a prompt to complete analysis first.
+  - While insights are loading a spinner is shown.
+  - After loading, 12 archetype cards appear, each with a colour-coded header.
+  - Each card shows up to 2 pros in green and up to 2 cons in red.
+  - The most-compatible archetype card is highlighted with a ring and a "Most compatible" label.
+  - Each card has a "Chat with her" button that navigates to /chat for a representative persona.
+
+> ── 6. Chat Page ──────────────────────────────────────────────────────────────
+
+- The Chat page loads the named :Persona: and hosts a message thread backed by the chat endpoint.
+  - The header shows the persona metadata.
+  - Sending a message appends a user bubble and then an assistant bubble after the reply.
+  - The full conversation history is sent with each request.
+
+  ***acceptance tests***
+  - Loading a valid persona name shows a header with archetype label, occupation, nationality, and age.
+  - Loading an invalid persona name shows an error state with a link back to /personas.
+  - Sending a message appends a right-aligned purple user bubble and a left-aligned assistant bubble.
+  - While waiting for a reply a three-dot typing indicator is shown.
+  - Pressing Enter without Shift submits the message.
+  - Pressing "Clear" resets the message thread.
+  - Each send posts the full conversation history.
+
+> ── 7. Global State and Persistence ───────────────────────────────────────────
+
+- :WingmanContext: is keyed by username so it remounts and resets state on a new login.
+  - On remount it reads fresh localStorage keys scoped to the new username.
+
+  ***acceptance tests***
+  - Log in as "claude", run analysis, log out, log in as "gemini"; the analyze panel is empty.
+  - Log in as "claude", navigate away and back; previous results restore with no new API call.
+  - evalResults persist after each streaming result, so a mid-stream refresh shows results so far.
+
+> ── 8. Error Handling ─────────────────────────────────────────────────────────
+
+- The frontend handles API errors and shows human-readable messages instead of raw error objects.
+  - extractErrorMessage in api.js flattens FastAPI validation errors into a single string.
+  - An ErrorBoundary wraps the app and catches unexpected render errors.
+
+  ***acceptance tests***
+  - If the backend is unreachable, the login page shows "Could not reach server — is the backend running?".
+  - If /api/analyze returns HTTP 500, the analyze page shows the error string in a styled error block.
+  - HTTP 422 validation errors with a detail array are flattened to a single string.
+  - The ErrorBoundary catches unexpected render errors without showing a blank white screen.

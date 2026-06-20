@@ -1,0 +1,96 @@
+---
+description: Shared Wingman domain concepts used by both the backend and frontend modules.
+---
+
+***definitions***
+
+- :App: is Wingman as a whole.
+  - A FastAPI backend served at /api/* plus a React single-page app served by Vite.
+  - All communication between frontend and backend uses JSON over HTTP.
+  - The backend uses an OpenAI-compatible LLM endpoint, configurable via environment variables.
+
+- :User: is an authenticated human male using :App:.
+  - Identified by a username string.
+  - Credentials are stored in a flat CSV file (users.csv) with columns username and password.
+  - There is no password hashing; this is a demo app.
+  - A :User: has exactly one active session at a time.
+
+- :Archetype: is one of exactly 12 female personality categories used throughout :App:.
+  - The canonical archetype keys, in order, are: intellectual, creative, adventurer, careerist.
+  - Then: nurturer, rebel, social_butterfly, homebody.
+  - Then: athlete, spiritualist, free_spirit, traditionalist.
+  - Each :Archetype: has a pool of traits, behaviours, communication styles, relationship goals, and hobbies.
+
+- :Persona: is a concrete AI-simulated female character, one of 108 total (9 per :Archetype:).
+  - Fields: name, age, gender ("female"), sexuality, archetype (an :Archetype: key).
+  - Fields: occupation, nationality, hobbies (list of strings), behaviour (string).
+  - Fields: personality_traits (list of 4 strings), communication_style (string).
+  - Fields: relationship_goals (string), background (string).
+
+- :PhotoAnalysis: is the result of scoring a single photo with the vision model.
+  - image_hash: string — 16-char SHA-256 prefix of the image bytes.
+  - cached: boolean — true when returned from cache.
+  - description: string — 2-3 sentence scene/vibe description.
+  - scores: a map of five float values, each in the range 1-10.
+    - The keys are golden_ratio, lighting, contrast, facial_symmetry, physical_build.
+  - overall: float in the range 1-10.
+  - improvement: string — one concrete tip.
+
+- :PhotoStrength: is an aggregated score across multiple :PhotoAnalysis: objects.
+  - base = 0.5 * best_overall + 0.3 * first_photo_overall + 0.2 * avg_overall.
+  - penalty = max(0, 5 - worst_overall) * 0.5.
+  - strength = clamp(base - penalty, 1.0, 10.0) rounded to 1 decimal.
+  - Fields: strength, best, weakestIndex, weakestScore, count.
+
+- :UserProfile: is the male profile being optimised.
+  - name: string, required.
+  - age: integer, required, in the range 18-80.
+  - bio: string, required.
+  - occupation: string, optional.
+  - hobbies: list of strings, required, at least 1 item.
+  - image_descriptions: list of strings, optional.
+  - image_analyses: list of :PhotoAnalysis:, optional.
+  - username: string, optional — injected by the frontend from the active session.
+
+- :HobbyFeedback: is a per-hobby analysis block.
+  - hobby: string — matches the input hobby exactly.
+  - appeals_to: list of 1-3 :Archetype: keys.
+  - improvement_direction: string — concrete development angle.
+  - standout_tip: string — the level at which the hobby becomes impressive.
+
+- :ArchetypeGap: is a weak-overlap archetype with a remediation hint.
+  - archetype: string — an :Archetype: key.
+  - reason: string — why the profile underserves this type.
+  - quick_win: string — one specific authentic addition or pivot.
+
+- :AnalysisResult: is the output of a full profile analysis.
+  - summary: string — 2-3 sentence overall read.
+  - hobby_feedback: list of :HobbyFeedback:, one per submitted hobby.
+  - archetype_gaps: list of :ArchetypeGap:, 2-3 items.
+  - top_recommendations: list of 3-5 strings.
+
+- :ArchetypeInsight: is a per-archetype compatibility summary.
+  - archetype: string — an :Archetype: key.
+  - pros: list of up to 2 strings — what naturally appeals to this type.
+  - cons: list of up to 2 strings — what needs improvement for this type.
+
+- :InsightsResult: is the output of archetype insights.
+  - Contains exactly 12 :ArchetypeInsight: objects, one per :Archetype:, in canonical archetype order.
+
+- :EvaluationResult: is one archetype's simulated swipe decision on the user's profile.
+  - agent_metadata.agent_name: string — the persona name used.
+  - agent_metadata.compatibility_score: integer in the range 1-100.
+  - psychological_critique.first_impression: string.
+  - psychological_critique.perceived_value: string.
+  - psychological_critique.dealbreakers_detected: string.
+  - actionable_feedback.prompt_changes: string.
+  - actionable_feedback.direct_quote: string.
+  - _archetype: string — an :Archetype: key, injected server-side.
+
+- :SSEStream: is a Server-Sent Events stream emitted by the /api/evaluate/stream endpoint.
+  - Each event is a JSON object delivered on a single "data:" line.
+  - A start event carries the fields type, total, and file_path.
+  - A result event carries the fields type, index, archetype, and data holding an :EvaluationResult:.
+  - A done event carries the fields type, total, and file_path.
+  - On a cache hit, the start and done events carry cached set to true.
+  - On a cache hit the stream replays all results instantly with no LLM calls.
