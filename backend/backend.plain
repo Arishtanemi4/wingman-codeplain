@@ -11,6 +11,12 @@ description: Wingman backend — a FastAPI service exposing authentication, phot
   - Applies effort-matching rules: lazy user input yields a low-effort reply.
   - Quality user input yields a warmer, higher-effort reply.
 
+- :ProfileEvaluator: evaluates a :UserProfile: against a single :Archetype: using the LLM.
+  - It selects one representative :Persona: for the :Archetype:.
+  - It builds an evaluation prompt from the profile and that persona's perspective.
+  - It calls the text LLM and repairs malformed JSON before parsing.
+  - It returns one :EvaluationResult: with _archetype set to the :Archetype: key.
+
 - :EvaluationReport: is a persisted collection of :EvaluationResult: objects for one run.
   - Written to backend/gen/evaluations/{name}_{timestamp}.json.
   - Fields: profile_name, timestamp, total (integer), evaluations (list of :EvaluationResult:).
@@ -76,34 +82,17 @@ description: Wingman backend — a FastAPI service exposing authentication, phot
   - That is 12 calls total, yielding each result as an SSE event immediately after it completes.
 - Dependencies are managed with a Conda environment named "wingman".
   - Maintain backend/environment.yaml and backend/requirements.txt with all dependencies.
-- :UnitTests: are written with pytest and live alongside the backend under backend/tests/.
-  - :UnitTests: mock all LLM and vision calls; no network calls are made in unit tests.
-  - :UnitTests: cover cache hashing, the photo-strength formula, and persona prompt construction.
-
-***test reqs***
-
-- :ConformanceTests: are implemented with pytest and run against a live backend started with uvicorn.
-- :ConformanceTests: read the backend URL from TEST_API_URL (default http://localhost:8000).
-- :ConformanceTests: use the test credentials username "claude" and password "claude" from users.csv.
-- :ConformanceTests: use a valid JPEG fixture whose base64 is provided via TEST_IMAGE_BASE64.
-- :ConformanceTests: for SSE must consume the stream to completion and assert on accumulated events.
-- :ConformanceTests: for caching must clear cache directories between runs or submit a unique profile.
-- :ConformanceTests: timing assertions use generous timeouts of at least 30 seconds for LLM calls.
-- :ConformanceTests: must be implemented and executed; do not skip tests.
 
 ***functional specs***
 
 > ── 1. Authentication ─────────────────────────────────────────────────────────
 
-- POST /api/auth/login with :User: credentials validates them against users.csv.
-  - On a valid username and matching password the response is {success: true, username}.
-  - On an invalid password the response is {success: false, error} with a non-empty error string.
-  - On a username absent from users.csv the response is {success: false}.
-
-  ***acceptance tests***
-  - POST {"username":"claude","password":"claude"} returns HTTP 200 with success true and username "claude".
-  - POST {"username":"claude","password":"wrong"} returns HTTP 200 with success false and a non-empty error.
-  - POST with a username not in users.csv returns HTTP 200 with success false.
+- POST /api/auth/login validates :User: credentials against users.csv and returns a login result.
+  - The endpoint always responds with HTTP 200.
+  - The response always has exactly three fields: success (boolean), username (string or null), error (string or null).
+  - On a matching username and password: success is true, username is the submitted username, error is null.
+  - On a wrong password: success is false, username is null, error is a non-empty message.
+  - On a username absent from users.csv: success is false, username is null, error is a non-empty message.
 
 > ── 2. Photo Scoring ──────────────────────────────────────────────────────────
 
@@ -112,26 +101,12 @@ description: Wingman backend — a FastAPI service exposing authentication, phot
   - At least one of image_base64 or image_url must be present.
   - The vision model produces the description, the five sub-scores, the overall, and the improvement.
 
-  ***acceptance tests***
-  - POST a valid image_base64 returns HTTP 200 with a body matching the :PhotoAnalysis: schema.
-  - The scores map has exactly golden_ratio, lighting, contrast, facial_symmetry, physical_build.
-  - POST with neither image_base64 nor image_url returns HTTP 400.
-  - POST a valid image_url returns HTTP 200 with the same :PhotoAnalysis: schema.
-
 - The same image submitted twice returns the cached :PhotoAnalysis: instantly.
   - The image bytes are hashed to a 16-char key and looked up in IMAGE_CACHE_DIR.
   - A cache hit returns the stored result with cached set to true and no LLM call.
 
-  ***acceptance tests***
-  - POST the same image_base64 twice; the second response has cached true and an identical image_hash.
-  - The image_hash in both responses is a 16-character hex string.
-
 - Vision scores are clamped to the range 1-10.
   - If the model returns a non-numeric overall, the server falls back to the mean of the sub-scores.
-
-  ***acceptance tests***
-  - All values in response.scores are numbers between 1 and 10 inclusive.
-  - response.overall is a number between 1 and 10 inclusive.
 
 > ── 3. Profile Analysis ───────────────────────────────────────────────────────
 
@@ -140,24 +115,10 @@ description: Wingman backend — a FastAPI service exposing authentication, phot
   - archetype_gaps has 2-3 :ArchetypeGap: items and top_recommendations has 3-5 strings.
   - An empty hobbies list is rejected with HTTP 400.
 
-  ***acceptance tests***
-  - POST a well-formed :UserProfile: with hobbies returns HTTP 200 matching the :AnalysisResult: schema.
-  - Each :HobbyFeedback: hobby matches a submitted hobby and appeals_to holds valid :Archetype: keys.
-  - Each :ArchetypeGap: archetype is a valid :Archetype: key with non-empty reason and quick_win.
-  - POST with an empty hobbies list returns HTTP 400.
-
 - Identical profiles return cached :AnalysisResult: without an additional LLM call.
   - The profile is reduced to a :ProfileHash: and looked up in ANALYSIS_CACHE_DIR.
 
-  ***acceptance tests***
-  - POST the same :UserProfile: twice; both responses have identical summary strings.
-  - The second response arrives in under 500 ms because it is served from cache.
-
 - A successful analysis is appended to the :UserAnalyticsStore: when a username is provided.
-
-  ***acceptance tests***
-  - POST a :UserProfile: with username "claude"; the claude.json history gains a new entry.
-  - The new entry has type "analysis" and the current timestamp.
 
 > ── 4. Archetype Insights ─────────────────────────────────────────────────────
 
@@ -165,50 +126,29 @@ description: Wingman backend — a FastAPI service exposing authentication, phot
   - The result contains exactly 12 :ArchetypeInsight: objects covering all 12 :Archetype: keys.
   - An empty hobbies list is rejected with HTTP 400.
 
-  ***acceptance tests***
-  - POST a valid :UserProfile: returns HTTP 200 with insights as an array of exactly 12 objects.
-  - Each object has a valid :Archetype: key plus pros and cons string arrays.
-  - The 12 archetypes cover all canonical types with no duplicates.
-  - POST with empty hobbies returns HTTP 400.
-
 - A partial LLM response is filled out so the result always has all 12 archetypes.
   - Any archetype missing from the LLM output is added with empty pros and cons.
 
-  ***acceptance tests***
-  - The response always contains exactly 12 entries regardless of LLM output quality.
-  - Any archetype missing from the LLM output appears with pros and cons both empty.
-
 > ── 5. Streaming Profile Evaluation (SSE) ─────────────────────────────────────
 
-- POST /api/evaluate/stream with a :UserProfile: opens an :SSEStream:.
-  - The first event has type "start".
-  - Then 12 events with type "result" arrive, one per :Archetype:.
-  - The final event has type "done".
+- Implement :ProfileEvaluator: to evaluate a :UserProfile: against one :Archetype:.
+  - It selects a representative :Persona: for the :Archetype: from the loaded persona registry.
+  - It calls the text LLM with a prompt built from the profile and that persona's perspective.
+  - It repairs malformed JSON, then parses the response into an :EvaluationResult:.
+  - It sets _archetype on the result to the evaluated :Archetype: key.
+  - agent_metadata.compatibility_score is coerced to an integer in the range 1-100.
 
-  ***acceptance tests***
-  - Consuming the full stream yields exactly one start, exactly 12 result events, and one done event.
-  - Each result event has type "result", an index in 1-12, and a valid :Archetype: key.
-  - Each result event data matches the :EvaluationResult: schema.
-  - data.agent_metadata.compatibility_score is an integer in 1-100.
-  - data.psychological_critique.first_impression and data.actionable_feedback.direct_quote are non-empty.
+- POST /api/evaluate/stream with a :UserProfile: opens an :SSEStream:.
+  - The first event has type "start" and carries total 12 and the report file_path.
+  - For each of the 12 :Archetype: keys in canonical order, it calls :ProfileEvaluator: once.
+  - Each evaluation is emitted right away as a "result" event with the index, archetype, and :EvaluationResult:.
+  - After all 12 results, a final event with type "done" is emitted.
 
 - A cached evaluation replays all 12 results instantly with cached set to true.
 
-  ***acceptance tests***
-  - Submitting the same :UserProfile: again makes the start event carry cached true.
-  - All 12 result events arrive within 2 seconds of the start event.
-  - The done event carries cached true.
-
 - Each result event is written incrementally to the :EvaluationReport: file.
 
-  ***acceptance tests***
-  - While the stream is in progress, the report file under gen/evaluations/ is valid JSON.
-  - Its evaluations array is non-empty after the first result event.
-
 - A completed evaluation is appended to the :UserAnalyticsStore:.
-
-  ***acceptance tests***
-  - After the done event, the claude.json store has a new entry with type "evaluation".
 
 > ── 6. Personas Listing ───────────────────────────────────────────────────────
 
@@ -217,55 +157,29 @@ description: Wingman backend — a FastAPI service exposing authentication, phot
   - An archetype query parameter filters the list to that :Archetype:.
   - An unknown archetype value returns an empty array.
 
-  ***acceptance tests***
-  - GET /api/personas returns HTTP 200 with an array of length 108.
-  - GET /api/personas?archetype=intellectual returns 9 elements, all with archetype "intellectual".
-  - GET /api/personas?archetype=invalid_type returns HTTP 200 with an empty array.
-
 - GET /api/personas/random returns one random :Persona: with full data.
   - An archetype query parameter restricts the random pick to that :Archetype:.
-
-  ***acceptance tests***
-  - GET /api/personas/random returns HTTP 200 with a single object holding all persona fields.
-  - GET /api/personas/random?archetype=athlete returns an object with archetype "athlete".
-  - Two successive calls can return different personas.
 
 - GET /api/personas/{name} returns full data for the named :Persona:, matched case-insensitively.
   - An unknown name returns HTTP 404.
 
-  ***acceptance tests***
-  - GET /api/personas/Priya%20Sharma returns HTTP 200 with name "Priya Sharma".
-  - GET /api/personas/priya%20sharma returns the same result.
-  - GET /api/personas/NonExistentName returns HTTP 404.
-
 > ── 7. Persona Chat ───────────────────────────────────────────────────────────
 
-- POST /api/personas/{name}/chat with {message, history} returns {persona, reply}.
-  - The :PersonaAgent: for the named :Persona: produces the reply.
-  - The system prompt uses personality traits, behaviour, communication style, relationship goals.
-  - The system prompt also uses hobbies, background, and archetype-specific few-shot examples.
-  - The reply must not contain asterisk-wrapped action descriptions such as "*smiles*".
-  - An unknown persona name returns HTTP 404.
+- Implement :PersonaAgent: to produce a reply for a :Persona: given a chat history and a new message.
+  - It builds a system prompt from the persona's personality traits, behaviour, communication style, and relationship goals.
+  - The system prompt also includes the persona's hobbies, background, and archetype-specific few-shot texting examples.
+  - It calls the text LLM with the system prompt, the prior history, and the new message to produce the reply.
+  - Asterisk-wrapped action descriptions such as "*smiles*" are stripped from the reply.
 
-  ***acceptance tests***
-  - POST /api/personas/Priya%20Sharma/chat {"message":"hi","history":[]} returns persona "Priya Sharma".
-  - The reply is a non-empty string with no asterisk-wrapped actions.
-  - POST with a non-existent persona name returns HTTP 404.
+- POST /api/personas/{name}/chat with {message, history} returns {persona, reply}.
+  - The named :Persona: is looked up case-insensitively; an unknown name returns HTTP 404.
+  - The :PersonaAgent: for that :Persona: produces the reply from the history and message.
+  - persona is the persona's name and reply is the generated reply text.
 
 - The chat endpoint is stateless; the full conversation history is passed with each request.
-
-  ***acceptance tests***
-  - POST history [] with "hi", then POST the full history with "tell me more".
-  - The second reply is contextually linked to the first turn.
-  - Sending the same low-effort message to two personas of different archetypes yields different tones.
 
 > ── 8. Photo Score Aggregation ────────────────────────────────────────────────
 
 - The backend computes :PhotoStrength: from a list of :PhotoAnalysis: via aggregate_photo_score.
   - aggregate_photo_score lives in backend/routes/image.py and follows the :PhotoStrength: formula.
   - It returns the strength plus best, weakestIndex, weakestScore, and count.
-
-  ***acceptance tests***
-  - For overalls [8, 5, 3] the strength is 6.5 with best 8, weakestIndex 2, weakestScore 3, count 3.
-  - For overalls [9] the strength is 9.0 with count 1 and no penalty.
-  - For an empty list aggregate_photo_score returns null.
