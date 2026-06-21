@@ -25,9 +25,9 @@ for path in [USER_PROFILES_DIR, EVALUATIONS_DIR, PERSONAS_DIR,
 
 # LLM Config
 class LLMConfig:
-    LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
-    LLM_MODEL = os.getenv("LLM_MODEL", "llama3")
-    VISION_MODEL = os.getenv("VISION_MODEL", "minicpm-v")
-    LLM_API_KEY = os.getenv("LLM_API_KEY", "ollama")
+    LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://integrate.api.nvidia.com/v1")
+    LLM_MODEL = os.getenv("LLM_MODEL", "moonshotai/kimi-k2.6")
+    VISION_MODEL = os.getenv("VISION_MODEL", "meta/llama-3.2-90b-vision-instruct")
+    LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 
 USERS_CSV = BASE_DIR / "users.csv"

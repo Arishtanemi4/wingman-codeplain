@@ -30,8 +30,8 @@ const PhotoUpload = ({ analyses = [], onAnalysisAdded, onAnalysisRemoved, onUplo
       const thumbnail = await downscaleImage(file);
       
       // 3. Request analysis from the vision model endpoint
-      const response = await slowApi.post('/api/analyze/photo', {
-        image: base64
+      const response = await slowApi.post('/image/describe', {
+        image_base64: base64
       });
 
       // Attach the thumbnail to the result object

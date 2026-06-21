@@ -1,0 +1,38 @@
+{
+  "summary": "Kausty's profile presents as extremely sparse and underdeveloped, giving a minimal-effort impression that fails to convey personality or differentiate from countless other profiles. The single-word bio and lone hobby suggest someone who hasn't invested in self-presentation, which may signal low engagement or uncertainty about what they offer. At 25 and in school, there's natural room for growth, but the current vibe reads as passive rather than inviting.",
+  "hobby_feedback": [
+    {
+      "hobby": "History",
+      "appeals_to": [
+        "intellectual",
+        "traditionalist"
+      ],
+      "improvement_direction": "Add specificity and passion\u2014what eras, regions, or questions captivate you? Ancient Rome, Cold War espionage, decolonization narratives? Specificity transforms a passive interest into an active intellectual identity.",
+      "standout_tip": "Frame history through a modern lens: 'I binge historical podcasts to understand why your city was designed weird' or 'I judge every fantasy game by its historical accuracy'\u2014this shows application, not just accumulation."
+    }
+  ],
+  "archetype_gaps": [
+    {
+      "archetype": "social_butterfly",
+      "reason": "Zero social or interpersonal signaling\u2014no group activities, no friend mentions, no energy that invites connection. Profiles need to answer 'what's it like to spend time with you?'",
+      "quick_win": "Add one social context to any hobby: 'arguing about history at pubs with friends' or 'hosting bad movie nights where I pause to explain historical inaccuracies.'"
+    },
+    {
+      "archetype": "adventurer",
+      "reason": "No exploration, movement, or openness to experience is visible. Even intellectual adventurism (strange travel, field research, urban exploration) is absent. Static profiles feel like dead ends.",
+      "quick_win": "Mention one place history took you physically or one trip you want to take\u2014museums count, so do obscure local landmarks."
+    },
+    {
+      "archetype": "creative",
+      "reason": "No evidence of making, interpreting, or remixing ideas. History as consumption alone misses the creative archetype entirely. Creative-adjacent traits are highly valued in dating contexts.",
+      "quick_win": "Note if you write, paint miniatures, design games, craft alternate history scenarios, or even curate Spotify playlists by era\u2014any output beats pure consumption."
+    }
+  ],
+  "top_recommendations": [
+    "Expand 'Gaming' into 1-2 sentences that reveal your relationship to it: competitive, narrative-driven, social connector, escapist, or analytical\u2014this alone would 10x your bio's information density.",
+    "Add at least twousable conversation hooks outside history/gaming: a specific food, a running joke, a minor claim (e.g., 'can beat you at road trip trivia'), anything that invites playful response.",
+    "Include one vulnerability or non-strength to balance the 'student' identity\u2014uncertainty about post-grad plans, a skill you're bad at, a guilty pleasure\u2014perfection is unrelatable and suspicious.",
+    "Signal at least one social or collaborative element: team sports, co-op gaming, friend traditions, or family rituals\u2014this answers the implicit 'will I be alone with this person forever?' concern.",
+    "Replace the empty fields (image_descriptions, image_analyses, username nulls) with actual content or remove the technical noise entirely; broken-looking profiles trigger assumption of abandonment."
+  ]
+}

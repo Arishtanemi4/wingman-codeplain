@@ -164,7 +164,6 @@ async def describe_image(req: ImageAnalysisRequest):
                         ]
                     }
                 ],
-                response_format={"type": "json_object"},
                 timeout=120.0
             )
         except Exception as e:

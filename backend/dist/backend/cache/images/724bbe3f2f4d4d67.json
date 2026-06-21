@@ -1,0 +1,14 @@
+{
+  "image_hash": "724bbe3f2f4d4d67",
+  "cached": false,
+  "description": "A man with dark, curly hair and a denim shirt takes a selfie in a bathroom mirror. The atmosphere is casual and intimate, with the mirror reflecting the shower and various bathroom products.",
+  "scores": {
+    "golden_ratio": 6.5,
+    "lighting": 7.8,
+    "contrast": 8.1,
+    "facial_symmetry": 7.2,
+    "physical_build": 6.9
+  },
+  "overall": 7.3,
+  "improvement": "Consider adjusting the lighting to reduce harsh shadows and highlight the subject's features more evenly."
+}

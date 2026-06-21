@@ -2,3 +2,8 @@
 *.log*
 *__pycache__*
 *node_modules*
+
+# Secrets / environment files (keep .env.example committed, real .env ignored)
+.env
+*.env
+!*.env.example

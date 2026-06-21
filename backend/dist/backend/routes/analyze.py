@@ -18,12 +18,14 @@ router = APIRouter(prefix="/analyze", tags=["analyze"])
 # --- Models ---
 
 class PhotoAnalysis(BaseModel):
-    image_hash: str
-    cached: bool
-    description: str
-    scores: dict
-    overall: float
-    improvement: str
+    # Lenient: the frontend strips some fields (e.g. cached) before submitting,
+    # so defaults keep an attached photo from failing request validation.
+    image_hash: str = ""
+    cached: bool = False
+    description: str = ""
+    scores: dict = Field(default_factory=dict)
+    overall: float = 0.0
+    improvement: str = ""
 
 class UserProfile(BaseModel):
     name: str
@@ -44,20 +46,52 @@ class UserProfile(BaseModel):
 
 class HobbyFeedback(BaseModel):
     hobby: str
-    appeals_to: List[str]
-    improvement_direction: str
-    standout_tip: str
+    appeals_to: List[str] = Field(default_factory=list)
+    improvement_direction: str = ""
+    standout_tip: str = ""
+
+    @field_validator("appeals_to", mode="before")
+    @classmethod
+    def coerce_appeals_to(cls, v):
+        # The LLM sometimes nests dicts/objects inside this list. Keep only strings.
+        if isinstance(v, str):
+            return [v]
+        if not isinstance(v, list):
+            return []
+        return [x for x in v if isinstance(x, str)]
 
 class ArchetypeGap(BaseModel):
     archetype: str
-    reason: str
-    quick_win: str
+    reason: str = ""
+    quick_win: str = ""
 
 class AnalysisResult(BaseModel):
-    summary: str
-    hobby_feedback: List[HobbyFeedback]
-    archetype_gaps: List[ArchetypeGap]
-    top_recommendations: List[str]
+    summary: str = ""
+    hobby_feedback: List[HobbyFeedback] = Field(default_factory=list)
+    archetype_gaps: List[ArchetypeGap] = Field(default_factory=list)
+    top_recommendations: List[str] = Field(default_factory=list)
+
+    @field_validator("hobby_feedback", mode="before")
+    @classmethod
+    def coerce_hobby_feedback(cls, v):
+        # Drop malformed entries that are not objects so one bad item can't fail the whole response.
+        if not isinstance(v, list):
+            return []
+        return [x for x in v if isinstance(x, dict)]
+
+    @field_validator("archetype_gaps", mode="before")
+    @classmethod
+    def coerce_archetype_gaps(cls, v):
+        if not isinstance(v, list):
+            return []
+        return [x for x in v if isinstance(x, dict)]
+
+    @field_validator("top_recommendations", mode="before")
+    @classmethod
+    def coerce_top_recommendations(cls, v):
+        if not isinstance(v, list):
+            return []
+        return [x for x in v if isinstance(x, str)]
 
 # --- Prompt ---
 
@@ -70,6 +104,11 @@ The response MUST include:
 - top_recommendations: 3-5 specific strings.
 
 Use these archetypes only: intellectual, creative, adventurer, careerist, nurturer, rebel, social_butterfly, homebody, athlete, spiritualist, free_spirit, traditionalist.
+
+STRICT OUTPUT RULES:
+- 'appeals_to' MUST be a flat array of 1-3 archetype strings only (e.g. ["intellectual", "creative"]). Never put objects inside it.
+- 'archetype_gaps' and 'top_recommendations' are TOP-LEVEL keys, siblings of 'hobby_feedback' and 'summary'. Never nest them inside another field.
+- Return one single flat JSON object with exactly these four top-level keys: summary, hobby_feedback, archetype_gaps, top_recommendations.
 """
 
 @router.post("", response_model=AnalysisResult)
@@ -88,10 +127,12 @@ async def analyze_profile(profile: UserProfile):
         cached_result = cache.cache_get(ANALYSIS_CACHE_DIR, profile_hash)
         
         final_result_data = None
+        from_cache = False
 
         if cached_result:
             logger.info(f"Cache hit for ProfileHash: {profile_hash}")
             final_result_data = cached_result
+            from_cache = True
         else:
             # 3. LLM Call (Cache Miss)
             logger.info(f"Cache miss for ProfileHash: {profile_hash}. Requesting LLM analysis.")
@@ -110,7 +151,6 @@ async def analyze_profile(profile: UserProfile):
                         {"role": "system", "content": ANALYSIS_SYSTEM_PROMPT},
                         {"role": "user", "content": user_content}
                     ],
-                    response_format={"type": "json_object"},
                     timeout=60.0
                 )
             except Exception as e:
@@ -138,14 +178,19 @@ async def analyze_profile(profile: UserProfile):
                     detail=f"Failed to parse LLM analysis JSON: {str(e)}"
                 )
 
-            # 5. Update Cache
-            cache.cache_set(ANALYSIS_CACHE_DIR, profile_hash, final_result_data)
+        # 5. Validate / coerce the data BEFORE caching so only clean results are persisted.
+        result = AnalysisResult(**final_result_data)
+        validated_data = result.model_dump()
 
-        # 6. Additional Functionality: Append to User Analytics Store
+        # 6. Update cache only on a fresh (validated) result.
+        if not from_cache:
+            cache.cache_set(ANALYSIS_CACHE_DIR, profile_hash, validated_data)
+
+        # 7. Additional Functionality: Append to User Analytics Store
         if profile.username:
-            user_store.append_analysis(profile.username, profile_dict, final_result_data)
-        
-        return AnalysisResult(**final_result_data)
+            user_store.append_analysis(profile.username, profile_dict, validated_data)
+
+        return result
 
     except HTTPException:
         raise

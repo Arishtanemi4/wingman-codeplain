@@ -43,7 +43,29 @@ export const useProfileForm = (onSubmit) => {
     if (e) e.preventDefault();
     setLocalError('');
 
-    if (!name.trim() || !age || !bio.trim()) {
+    // Read the live values straight from the form DOM. This is the source of truth:
+    // browser autofill / password managers can populate the inputs without firing
+    // React's onChange, which would otherwise leave the hook state empty and trigger
+    // a false "required fields" error even though the fields are visibly filled.
+    let liveName = name, liveAge = age, liveBio = bio, liveOcc = occupation;
+    if (e && e.target && typeof e.target.elements !== 'undefined') {
+      const fd = new FormData(e.target);
+      const pick = (k, fallback) => {
+        const v = fd.get(k);
+        return (v === null || v === undefined) ? fallback : v.toString();
+      };
+      liveName = pick('name', name);
+      liveAge = pick('age', age);
+      liveBio = pick('bio', bio);
+      liveOcc = pick('occupation', occupation);
+      // Sync back into state so the UI and persisted draft reflect the real values.
+      if (liveName !== name) setName(liveName);
+      if (liveAge !== age) setAge(liveAge);
+      if (liveBio !== bio) setBio(liveBio);
+      if (liveOcc !== occupation) setOccupation(liveOcc);
+    }
+
+    if (!liveName.trim() || !String(liveAge).trim() || !liveBio.trim()) {
       setLocalError("Name, Age, and Bio are required fields.");
       return;
     }
@@ -53,19 +75,19 @@ export const useProfileForm = (onSubmit) => {
       return;
     }
 
-    const ageNum = parseInt(age, 10);
+    const ageNum = parseInt(liveAge, 10);
     if (isNaN(ageNum) || ageNum < 18 || ageNum > 80) {
       setLocalError("Age must be a valid number between 18 and 80.");
       return;
     }
 
     const profile = {
-      name: name.trim(),
+      name: liveName.trim(),
       age: ageNum,
-      occupation: occupation.trim(),
-      bio: bio.trim(),
+      occupation: liveOcc.trim(),
+      bio: liveBio.trim(),
       hobbies: hobbies,
-      image_analyses: [] 
+      image_analyses: []
     };
 
     try {

@@ -29,6 +29,7 @@ const ProfileForm = ({ onSubmit, isLoading, serverError }) => {
           <label className="block text-sm font-semibold text-slate-300">Name *</label>
           <input
             type="text"
+            name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
@@ -40,6 +41,7 @@ const ProfileForm = ({ onSubmit, isLoading, serverError }) => {
           <label className="block text-sm font-semibold text-slate-300">Age *</label>
           <input
             type="number"
+            name="age"
             value={age}
             onChange={(e) => setAge(e.target.value)}
             className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
@@ -53,6 +55,7 @@ const ProfileForm = ({ onSubmit, isLoading, serverError }) => {
         <label className="block text-sm font-semibold text-slate-300">Occupation</label>
         <input
           type="text"
+          name="occupation"
           value={occupation}
           onChange={(e) => setOccupation(e.target.value)}
           className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
@@ -73,6 +76,7 @@ const ProfileForm = ({ onSubmit, isLoading, serverError }) => {
       <div className="space-y-1">
         <label className="block text-sm font-semibold text-slate-300">Bio *</label>
         <textarea
+          name="bio"
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           rows={5}

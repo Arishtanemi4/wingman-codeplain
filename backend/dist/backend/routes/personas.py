@@ -230,7 +230,6 @@ async def get_archetype_insights(profile: UserProfile):
                 {"role": "system", "content": INSIGHTS_SYSTEM_PROMPT},
                 {"role": "user", "content": user_content}
             ],
-            response_format={"type": "json_object"},
             timeout=60.0
         )
 

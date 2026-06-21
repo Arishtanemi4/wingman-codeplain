@@ -45,7 +45,6 @@ class ProfileEvaluator:
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": f"Profile to evaluate: {json.dumps(profile_dict)}"}
                 ],
-                response_format={"type": "json_object"},
                 timeout=60.0
             )
 
